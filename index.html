@@ -201,6 +201,23 @@
     </div>
   </section>
 
+  <!-- ============ RAMOS DISPONIBLES · ENTREGA INMEDIATA ============
+       Se llena sola desde el REFRI de la plataforma (flo-ramos-disponibles).
+       Si no hay ramos con foto, la sección se queda escondida. -->
+  <section class="seccion" id="disponibles" hidden>
+    <div class="env">
+      <div class="centrado">
+        <span class="antetitulo">Listos hoy</span>
+        <h2>Ramos disponibles · entrega inmediata</h2>
+        <p class="plomo" style="max-width:56ch;margin-inline:auto">
+          Ya están hechos y te esperan en la tienda. Toca el que te guste y lo apartamos por WhatsApp.
+        </p>
+      </div>
+      <div class="disponibles" id="disponibles-lista" style="margin-top:34px"></div>
+      <p class="centrado plomo" style="margin-top:18px;font-size:.9rem">Precios más tax. Sujeto a disponibilidad: se venden rápido.</p>
+    </div>
+  </section>
+
   <!-- ============ CATEGORÍAS ============ -->
   <section class="seccion" id="arreglos">
     <div class="env">
@@ -608,6 +625,39 @@
 
 <script>
   document.getElementById('anio').textContent = new Date().getFullYear();
+
+  // Ramos disponibles: los lee del refri de la tienda. Si falla o no hay, la sección no aparece.
+  (function () {
+    var caja = document.getElementById('disponibles');
+    var lista = document.getElementById('disponibles-lista');
+    if (!caja || !lista || !window.fetch) return;
+    fetch('https://pwcpjaibjigqppyidtse.supabase.co/functions/v1/flo-ramos-disponibles')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ramos || !d.ramos.length) return;
+        d.ramos.forEach(function (x) {
+          var precio = '$' + Number(x.precio).toFixed(0);
+          var texto = 'Hola Flores Utah 🌸 Me interesa el ramo disponible #' + x.numero + ' (' + x.descripcion + ', ' + precio + ' + tax). ¿Sigue disponible?';
+          var a = document.createElement('a');
+          a.className = 'disp';
+          a.href = 'https://wa.me/13852798120?text=' + encodeURIComponent(texto);
+          a.rel = 'noopener';
+          var img = document.createElement('img');
+          img.src = x.foto; img.alt = x.descripcion; img.loading = 'lazy'; img.decoding = 'async';
+          img.width = 400; img.height = 400;
+          var info = document.createElement('span');
+          info.className = 'disp__info';
+          var nom = document.createElement('span'); nom.className = 'disp__nombre'; nom.textContent = '#' + x.numero + ' · ' + x.descripcion;
+          var pre = document.createElement('span'); pre.className = 'disp__precio'; pre.textContent = precio + ' + tax';
+          var btn = document.createElement('span'); btn.className = 'disp__btn'; btn.textContent = 'Lo quiero';
+          info.append(nom, pre, btn);
+          a.append(img, info);
+          lista.appendChild(a);
+        });
+        caja.hidden = false;
+      })
+      .catch(function () {});
+  })();
 
   // El mapa de Google solo se carga si la persona lo pide: nada de terceros al abrir la página.
   var cajaMapa = document.getElementById('mapa');
